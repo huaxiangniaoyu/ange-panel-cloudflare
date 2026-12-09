@@ -97,6 +97,67 @@
 	
 	<script defer src="/extension-bridge.js"></script>
 	<script defer src="/custom/index.js"></script>
+	<script>
+	/* 悬停显示完整标题
+	   导航卡片标题过长时会被 CSS 省略号截断（DOM 里的文本本身是完整的），
+	   完整标题同时存在于每个导航项链接的 aria-label 中。
+	   这里把完整标题写进 title 属性，鼠标悬停在图标或标题上时浏览器自动弹出完整标题。
+	   Vue 是动态渲染的，用 MutationObserver 监听变化并补写。 */
+	(function () {
+		function applyTitles(root) {
+			var i, el, t;
+			/* 导航项链接：aria-label 即完整标题，写到链接的 title 上，悬停图标/标题都可见 */
+			var anchors = root.querySelectorAll('a.sp-item-anchor');
+			for (i = 0; i < anchors.length; i++) {
+				el = anchors[i];
+				t = (el.getAttribute('aria-label') || '').trim();
+				if (t && el.getAttribute('title') !== t) el.setAttribute('title', t);
+			}
+			/* 兜底：不在链接内的标题元素，用自身完整文本 */
+			var titles = root.querySelectorAll('.sp-compact-title, .sp-detail-title');
+			for (i = 0; i < titles.length; i++) {
+				el = titles[i];
+				if (el.closest('a.sp-item-anchor')) continue;
+				t = (el.textContent || '').trim();
+				if (t && el.getAttribute('title') !== t) el.setAttribute('title', t);
+			}
+		}
+		function scan() {
+			var app = document.getElementById('app');
+			if (app) applyTitles(app);
+		}
+		var scheduled = false;
+		function schedule() {
+			if (scheduled) return;
+			scheduled = true;
+			var done = function () { scheduled = false; scan(); };
+			if ('requestAnimationFrame' in window) {
+				requestAnimationFrame(done);
+				/* 后台标签页 rAF 可能不触发，300ms 后超时兜底 */
+				setTimeout(function () { if (scheduled) done(); }, 300);
+			} else {
+				setTimeout(done, 0);
+			}
+		}
+		function init() {
+			scan();
+			var app = document.getElementById('app');
+			if (app && 'MutationObserver' in window) {
+				new MutationObserver(schedule).observe(app, {
+					childList: true,
+					subtree: true,
+					attributes: true,
+					attributeFilter: ['aria-label']
+				});
+			}
+		}
+		if (document.readyState === 'loading') {
+			document.addEventListener('DOMContentLoaded', init);
+		} else {
+			init();
+		}
+	})();
+	</script>
 </body>
 
 </html>
