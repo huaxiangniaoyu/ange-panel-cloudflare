@@ -1,0 +1,29 @@
+name = "ange-api"
+main = "src/index.ts"
+compatibility_date = "2026-12-09"
+compatibility_flags = ["nodejs_compat"]
+
+# Deploy steps (see README.md):
+#   1. wrangler login
+#   2. wrangler d1 create ange-panel-db        -> fill database_id below
+#   3. wrangler kv namespace create SESSIONS  -> fill id below
+#   4. (optional, for uploads) create an R2 bucket, then uncomment the
+#      [[r2_buckets]] block and set bucket_name.
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ange-panel-db"
+database_id = "<your-d1-database-id>"
+migrations_dir = "migrations"
+
+[[kv_namespaces]]
+binding = "SESSIONS"
+id = "<your-kv-namespace-id>"
+
+# R2 (uploads): create a bucket first, then uncomment and set bucket_name.
+# [[r2_buckets]]
+# binding = "BUCKET"
+# bucket_name = "<your-r2-bucket-name>"
+
+[vars]
+APP_VERSION = "2.4.5-cf"

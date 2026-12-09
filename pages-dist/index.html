@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+	<meta charset="UTF-8">
+	<meta name="ange-panel-app" content="1">
+	<meta name="color-scheme" content="light dark">
+	<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=4">
+	<link rel="icon" href="/favicon.ico?v=4" sizes="any">
+	<meta content="yes" name="apple-mobile-web-app-capable" />
+	<link rel="apple-touch-icon" href="/favicon.ico?v=4">
+	<link rel="stylesheet" href="/custom/index.css">
+	<meta name="viewport"
+		content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+	<title>AnGe-Panel</title>
+	<script>
+		(function () {
+			function clearCaches() {
+				if (!('caches' in window))
+					return
+				window.caches.keys().then(function (keys) {
+					return Promise.all(keys.map(function (key) {
+						return window.caches.delete(key)
+					}))
+				}).catch(function () {})
+			}
+			window.addEventListener('load', function () {
+				if (!('serviceWorker' in navigator)) {
+					return
+				}
+				navigator.serviceWorker.getRegistrations().then(function (registrations) {
+					if (!registrations || registrations.length === 0)
+						return
+					return Promise.all(registrations.map(function (registration) {
+						return registration.unregister()
+					})).then(clearCaches)
+				}).catch(function () {})
+			})
+		})()
+	</script>
+  <script type="module" crossorigin src="/assets/index-cd75bc67.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/vendor-vue-4a718bae.js">
+  <link rel="modulepreload" crossorigin href="/assets/vendor-naive-c1e37516.js">
+  <link rel="stylesheet" href="/assets/index-88de8c54.css">
+</head>
+
+<body>
+	<div id="app">
+		<style>
+			:root {
+				color-scheme: light dark;
+			}
+			html, body {
+				margin: 0;
+				padding: 0;
+				background: #EEF1F6;
+				color: #111827;
+			}
+			.loading-wrap {
+				display: flex;
+				flex-direction: column;
+				justify-content: center;
+				align-items: center;
+				gap: 14px;
+				height: 100dvh;
+				font-family: 'Geist', -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif;
+			}
+			.loading-ring {
+				width: 24px;
+				height: 24px;
+				border-radius: 999px;
+				border: 2px solid #E4E4E7;
+				border-top-color: #0F766E;
+			}
+			@media (prefers-reduced-motion: no-preference) {
+				.loading-ring {
+					animation: sp-spin 0.75s linear infinite;
+				}
+			}
+			@keyframes sp-spin {
+				to { transform: rotate(360deg); }
+			}
+			@media (prefers-color-scheme: dark) {
+				html, body {
+					background: #0D1117;
+					color: #F3F6FA;
+				}
+				.loading-ring {
+					border-color: rgba(255, 255, 255, 0.12);
+					border-top-color: #2DD4BF;
+				}
+			}
+		</style>
+		<div class="loading-wrap">
+			<div class="loading-ring"></div>
+		</div>
+	</div>
+	
+	<script defer src="/extension-bridge.js"></script>
+	<script defer src="/custom/index.js"></script>
+</body>
+
+</html>
