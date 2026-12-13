@@ -261,11 +261,26 @@ app.post('/api/system/extension/latest', loginRequired as never, async (c) => {
     });
     if (!res.ok) return ok({ url: '', version: '' });
     const rels = (await res.json()) as Record<string, unknown>[];
-    for (const rel of rels) {
+    // 官方插件严格校验独立扩展标签（ext-v*），主程序 tag（v2.60）会被判为无效；
+    // 返回字段须与插件 PanelExtensionReleasePayload 对齐。
+    const extRels = rels.filter((r) => /^(ext|extension)-v/.test(String(r.tag_name || '')));
+    for (const rel of extRels.length ? extRels : rels) {
       const assets = (rel.assets as Record<string, unknown>[]) || [];
       const zip = assets.find((a) => String(a.name || '').includes('ange-panel-extension'));
       if (zip) {
-        return ok({ url: String(zip.browser_download_url || ''), version: String(rel.tag_name || ''), name: String(zip.name || '') });
+        const tagName = String(rel.tag_name || '');
+        const downloadUrl = String(zip.browser_download_url || '');
+        return ok({
+          tagName,
+          version: tagName.replace(/^(ext|extension)-v/, ''),
+          assetName: String(zip.name || 'ange-panel-extension.zip'),
+          assetSize: Number(zip.size || 0),
+          downloadUrl,
+          url: downloadUrl,
+          releaseUrl: String(rel.html_url || ''),
+          publishedAt: String(rel.published_at || ''),
+          source: 'github_api',
+        });
       }
     }
     return ok({ url: '', version: '' });
